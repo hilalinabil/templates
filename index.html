@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masterclass : Rédaction Professionnelle en Ingénierie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom Scrollbar for better UX */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        .nav-active {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border-left: 4px solid #1d4ed8;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        .process-step {
+            transition: all 0.3s ease;
+        }
+        .process-step.active {
+            transform: scale(1.05);
+            background-color: #2563eb;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Demo text transition */
+        .demo-text { transition: opacity 0.4s ease-in-out; }
+    </style>
+    
+    <!-- Chosen Palette: Slate & Blue (Professional, Technical, Calm) -->
+    <!-- Application Structure Plan: A side-navigation presentation dashboard. Chosen because a 1-hour presentation requires clear segmenting of complex topics (Principles, Process, Document Types, Demos). This allows the presenter/user to navigate non-linearly while maintaining context. The main view updates dynamically to show deep-dive content without reloading. -->
+    <!-- Visualization & Content Choices: 
+         1. Intro: Text & Stats -> Goal: Set context. Method: HTML Typography.
+         2. Principles: Radar Chart -> Goal: Show balance of good writing. Method: Chart.js (NO SVG). Interaction: Hover tooltips.
+         3. Process: Interactive Flowchart -> Goal: Translate the visual lifecycle from the prompt. Method: HTML Flexbox + JS interactions (NO Mermaid). Interaction: Click step to reveal details.
+         4. Document Types: Accordion/Grid -> Goal: Organize heavy text definitions. Method: Interactive HTML/JS Grid.
+         5. Demos: Before/After toggle -> Goal: Practical application. Method: JS DOM manipulation. 
+         Confirming NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen overflow-hidden flex flex-col md:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="md:hidden bg-white shadow-sm p-4 flex justify-between items-center z-20 relative">
+        <h1 class="text-xl font-bold text-blue-900">Redact<span class="text-blue-600">Ing</span></h1>
+        <button id="mobileMenuBtn" class="text-slate-600 text-2xl px-2">&#9776;</button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="bg-white w-full md:w-72 shadow-lg h-full flex flex-col absolute md:relative z-10 transition-transform transform -translate-x-full md:translate-x-0">
+        <div class="p-6 hidden md:block">
+            <h1 class="text-2xl font-bold text-blue-900 border-b-2 border-blue-100 pb-2">Redact<span class="text-blue-600">Ing</span></h1>
+            <p class="text-xs text-slate-500 mt-1 uppercase tracking-wider">Formation Interactive (1h+)</p>
+        </div>
+        <ul class="flex-1 overflow-y-auto py-4">
+            <li><button onclick="nav('intro')" id="btn-intro" class="w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors nav-active">&#127968; Introduction</button></li>
+            <li><button onclick="nav('principes')" id="btn-principes" class="w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors">&#128200; Principes de Base</button></li>
+            <li><button onclick="nav('processus')" id="btn-processus" class="w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors">&#9881; Processus de Rédaction</button></li>
+            <li><button onclick="nav('documents')" id="btn-documents" class="w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors">&#128196; Types de Documents</button></li>
+            <li><button onclick="nav('revision')" id="btn-revision" class="w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors">&#128269; Révision & Édition</button></li>
+            <li><button onclick="nav('demos')" id="btn-demos" class="w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors">&#128187; Démonstrations Pratiques</button></li>
+        </ul>
+        <div class="p-4 border-t border-slate-100 text-xs text-center text-slate-400">
+            &copy; 2026 Ingénierie Pro
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-full overflow-y-auto bg-slate-50 p-6 md:p-12 relative">
+        
+        <!-- SECTION: Introduction -->
+        <section id="intro" class="content-section block animate-fade-in">
+            <div class="max-w-4xl mx-auto">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide">Module 1</span>
+                <h2 class="text-4xl md:text-5xl font-extrabold text-slate-900 mt-4 mb-6 leading-tight">La Rédaction : Compétence Critique de l'Ingénieur</h2>
+                <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+                    Bienvenue dans cette présentation approfondie. Contrairement aux stéréotypes, l'ingénierie ne se résume pas aux calculs et aux conceptions CAO. La capacité à documenter, justifier, spécifier et communiquer techniquement détermine souvent le succès ou l'échec d'un projet. Cette session explore comment transformer une information complexe en documentation claire, précise et actionnable.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 text-center">
+                        <div class="text-4xl mb-2">&#8986;</div>
+                        <div class="text-3xl font-bold text-blue-600 mb-1">30%</div>
+                        <p class="text-sm text-slate-500">Temps moyen passé par un ingénieur à rédiger ou lire de la documentation.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 text-center">
+                        <div class="text-4xl mb-2">&#128176;</div>
+                        <div class="text-3xl font-bold text-blue-600 mb-1">Impact</div>
+                        <p class="text-sm text-slate-500">Des spécifications floues augmentent le coût de développement de 50 à 200%.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 text-center">
+                        <div class="text-4xl mb-2">&#128680;</div>
+                        <div class="text-3xl font-bold text-blue-600 mb-1">Légal</div>
+                        <p class="text-sm text-slate-500">Les documents techniques constituent la première ligne de défense juridique.</p>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg">
+                    <h3 class="text-xl font-semibold text-blue-900 mb-2">Objectifs de cette session (1h) :</h3>
+                    <ul class="list-disc list-inside text-blue-800 space-y-2">
+                        <li>Maîtriser les principes universels d'une communication technique efficace.</li>
+                        <li>Structurer de manière optimale rapports, propositions et spécifications.</li>
+                        <li>Développer un processus itératif de rédaction et de révision rigoureux.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Principes -->
+        <section id="principes" class="content-section hidden">
+            <div class="max-w-5xl mx-auto">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide">Module 2</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-4 mb-6">Les Principes Fondamentaux</h2>
+                <p class="text-slate-600 mb-8 text-lg">Un document technique n'est pas un roman littéraire. Son objectif premier est le transfert efficace et univoque de l'information. Nous utilisons l'approche des "7 C" adaptée à l'ingénierie.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                    <div>
+                        <ul class="space-y-4">
+                            <li class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-blue-500">
+                                <strong class="text-lg text-slate-800">&#10024; Clarté (Clarity) :</strong> Évitez le jargon inutile. Utilisez la voix active. Une phrase = une idée technique.
+                            </li>
+                            <li class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-green-500">
+                                <strong class="text-lg text-slate-800">&#127919; Précision (Concreteness) :</strong> Remplacez "haute température" par "T > 150°C". Les données quantitatives sont souveraines.
+                            </li>
+                            <li class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-amber-500">
+                                <strong class="text-lg text-slate-800">&#9986; Concision (Conciseness) :</strong> Éliminez les mots de remplissage. Le temps du lecteur (souvent un décideur ou un technicien) est précieux.
+                            </li>
+                            <li class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
+                                <strong class="text-lg text-slate-800">&#128208; Logique (Cohérence) :</strong> La structure doit refléter le flux de la pensée ingénierique (Ex: Problème -> Hypothèse -> Test -> Résultat).
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-center font-semibold text-slate-700 mb-4">Profil d'un Document Ingénierie Idéal</h3>
+                        <div class="chart-container">
+                            <canvas id="principlesChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-slate-500 mt-4">*Comparaison entre un texte académique général et un rapport technique optimisé.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Processus -->
+        <section id="processus" class="content-section hidden">
+            <div class="max-w-5xl mx-auto">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide">Module 3</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-4 mb-6">Le Cycle de Vie du Document Technique</h2>
+                <p class="text-slate-600 mb-8 text-lg">Comme pour tout système physique ou logiciel, un document technique suit un cycle de vie d'ingénierie strict. <strong>Cliquez sur chaque étape pour en explorer les détails.</strong></p>
+
+                <!-- Interactive Flowchart -->
+                <div class="flex flex-col md:flex-row justify-between items-center mb-10 space-y-4 md:space-y-0 relative">
+                    <!-- Lines connecting blocks (Desktop) -->
+                    <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-slate-200 -z-10 transform -translate-y-1/2"></div>
+                    
+                    <button onclick="updateProcessDetail(0)" id="step-0" class="process-step active w-40 bg-white border-2 border-slate-300 rounded-xl p-4 text-center cursor-pointer hover:border-blue-400 z-10">
+                        <div class="text-2xl mb-2">&#128269;</div>
+                        <div class="font-bold">1. Analyse & Plan</div>
+                    </button>
+                    <div class="md:hidden text-2xl text-slate-300">&#8595;</div>
+                    
+                    <button onclick="updateProcessDetail(1)" id="step-1" class="process-step w-40 bg-white border-2 border-slate-300 rounded-xl p-4 text-center cursor-pointer hover:border-blue-400 z-10">
+                        <div class="text-2xl mb-2">&#128221;</div>
+                        <div class="font-bold">2. Brouillon</div>
+                    </button>
+                    <div class="md:hidden text-2xl text-slate-300">&#8595;</div>
+
+                    <button onclick="updateProcessDetail(2)" id="step-2" class="process-step w-40 bg-white border-2 border-slate-300 rounded-xl p-4 text-center cursor-pointer hover:border-blue-400 z-10">
+                        <div class="text-2xl mb-2">&#9881;</div>
+                        <div class="font-bold">3. Intégration</div>
+                    </button>
+                    <div class="md:hidden text-2xl text-slate-300">&#8595;</div>
+
+                    <button onclick="updateProcessDetail(3)" id="step-3" class="process-step w-40 bg-white border-2 border-slate-300 rounded-xl p-4 text-center cursor-pointer hover:border-blue-400 z-10">
+                        <div class="text-2xl mb-2">&#128065;</div>
+                        <div class="font-bold">4. Révision</div>
+                    </button>
+                    <div class="md:hidden text-2xl text-slate-300">&#8595;</div>
+
+                    <button onclick="updateProcessDetail(4)" id="step-4" class="process-step w-40 bg-white border-2 border-slate-300 rounded-xl p-4 text-center cursor-pointer hover:border-blue-400 z-10">
+                        <div class="text-2xl mb-2">&#10004;</div>
+                        <div class="font-bold">5. Finalisation</div>
+                    </button>
+                </div>
+
+                <!-- Process Details Card -->
+                <div class="bg-white p-8 rounded-xl shadow-md border-t-4 border-blue-600 min-h-[250px]">
+                    <h3 id="process-title" class="text-2xl font-bold text-slate-800 mb-4">1. Analyse & Planification (Cadrage)</h3>
+                    <div id="process-content" class="text-slate-600 space-y-3">
+                        <p>Avant d'écrire un seul mot, l'ingénieur doit concevoir "l'architecture" du document.</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li><strong>Définir l'audience :</strong> Décideurs (besoin de résumés exécutifs), Techniciens (besoin de procédures pas-à-pas), Pairs (besoin de méthodologies).</li>
+                            <li><strong>Définir l'objectif :</strong> Informer, persuader, instruire, ou tracer ?</li>
+                            <li><strong>Créer l'arborescence (Outline) :</strong> Structurer les titres et sous-titres logiquement. Rassembler les données brutes et les graphiques de base.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Documents -->
+        <section id="documents" class="content-section hidden">
+            <div class="max-w-6xl mx-auto">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide">Module 4</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-4 mb-6">Structures des Documents Standards</h2>
+                <p class="text-slate-600 mb-8 text-lg">Chaque type de document répond à des normes spécifiques. Cliquez sur un type pour visualiser son anatomie détaillée.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                    <!-- Document Selectors -->
+                    <div class="col-span-1 flex flex-col space-y-2">
+                        <button onclick="showDoc('rapport')" id="tab-rapport" class="doc-tab text-left p-4 rounded-lg bg-blue-600 text-white font-semibold transition-colors">Rapport Technique</button>
+                        <button onclick="showDoc('proposition')" id="tab-proposition" class="doc-tab text-left p-4 rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">Proposition de Projet</button>
+                        <button onclick="showDoc('specifications')" id="tab-specifications" class="doc-tab text-left p-4 rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">Spécifications (CDC)</button>
+                        <button onclick="showDoc('reglementaire')" id="tab-reglementaire" class="doc-tab text-left p-4 rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">Doc. Réglementaire</button>
+                    </div>
+
+                    <!-- Document Display -->
+                    <div class="col-span-1 lg:col-span-3 bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-200">
+                        
+                        <!-- Rapport -->
+                        <div id="doc-rapport" class="doc-content block">
+                            <h3 class="text-2xl font-bold text-slate-800 mb-2 border-b-2 border-slate-100 pb-2 flex items-center justify-between">
+                                Anatomie du Rapport Technique
+                                <span class="text-sm font-normal text-slate-500 bg-slate-100 px-2 py-1 rounded">Focus: Objectivité & Faits</span>
+                            </h3>
+                            <p class="text-slate-600 mb-6 mt-4">Documente une étude, une investigation, une conception ou un test de laboratoire. Il doit permettre à un pair de reproduire le travail.</p>
+                            
+                            <div class="space-y-4">
+                                <div class="bg-slate-50 p-4 border-l-4 border-blue-400">
+                                    <h4 class="font-bold text-slate-700">1. Résumé Exécutif (Abstract)</h4>
+                                    <p class="text-sm text-slate-600">Le problème, l'approche, et la conclusion principale en 250 mots. Souvent la seule partie lue par le management.</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 border-l-4 border-blue-400">
+                                    <h4 class="font-bold text-slate-700">2. Introduction & Contexte</h4>
+                                    <p class="text-sm text-slate-600">Pourquoi cette étude ? Hypothèses de départ et périmètre d'analyse.</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 border-l-4 border-blue-400">
+                                    <h4 class="font-bold text-slate-700">3. Méthodologie / Appareillage</h4>
+                                    <p class="text-sm text-slate-600">Comment les données ont été obtenues (normes utilisées, équipements calibrés).</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 border-l-4 border-blue-400">
+                                    <h4 class="font-bold text-slate-700">4. Résultats & Analyse</h4>
+                                    <p class="text-sm text-slate-600">Présentation visuelle des données (tableaux, graphiques) suivie d'une analyse factuelle des tendances et anomalies.</p>
+                                </div>
+                                <div class="bg-slate-50 p-4 border-l-4 border-blue-400">
+                                    <h4 class="font-bold text-slate-700">5. Conclusion & Recommandations</h4>
+                                    <p class="text-sm text-slate-600">Synthèse finale et actions concrètes à entreprendre basées strictement sur l'analyse.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Proposition (Hidden by default) -->
+                        <div id="doc-proposition" class="doc-content hidden animate-fade-in">
+                            <h3 class="text-2xl font-bold text-slate-800 mb-2 border-b-2 border-slate-100 pb-2 flex items-center justify-between">
+                                La Proposition de Projet
+                                <span class="text-sm font-normal text-slate-500 bg-amber-100 px-2 py-1 rounded">Focus: Persuasion Technique & Faisabilité</span>
+                            </h3>
+                            <p class="text-slate-600 mb-6 mt-4">Vise à convaincre un décideur ou un client d'investir des ressources (temps, argent) dans une solution technique spécifique.</p>
+                            
+                            <ul class="space-y-3 list-decimal list-inside text-slate-700">
+                                <li class="p-2 hover:bg-slate-50"><strong>Énoncé du problème :</strong> Définition claire du besoin ou de la douleur (avec chiffres à l'appui).</li>
+                                <li class="p-2 hover:bg-slate-50"><strong>Objectifs visés :</strong> Ce que le projet va accomplir (critères SMART).</li>
+                                <li class="p-2 hover:bg-slate-50"><strong>Solution Technique Proposée :</strong> L'architecture de la solution, pourquoi elle est supérieure aux alternatives.</li>
+                                <li class="p-2 hover:bg-slate-50"><strong>Plan d'exécution (Échéancier) :</strong> Jalons (Milestones), livrables, diagramme de Gantt simplifié.</li>
+                                <li class="p-2 hover:bg-slate-50"><strong>Analyse Budgétaire & ROI :</strong> Estimation des coûts (CAPEX/OPEX) et retour sur investissement technique ou financier.</li>
+                                <li class="p-2 hover:bg-slate-50"><strong>Gestion des Risques :</strong> Identification des risques techniques et plans de mitigation.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Spécifications -->
+                        <div id="doc-specifications" class="doc-content hidden animate-fade-in">
+                            <h3 class="text-2xl font-bold text-slate-800 mb-2 border-b-2 border-slate-100 pb-2 flex items-center justify-between">
+                                Spécifications (Cahier des Charges)
+                                <span class="text-sm font-normal text-slate-500 bg-green-100 px-2 py-1 rounded">Focus: Exhaustivité & Contraintes</span>
+                            </h3>
+                            <p class="text-slate-600 mb-6 mt-4">Le document le plus critique pour la conception. Il définit exactement "ce que" le système doit faire, sans imposer "comment" il doit le faire (sauf contraintes spécifiques).</p>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                                    <h4 class="font-bold text-green-900 mb-2">Exigences Fonctionnelles</h4>
+                                    <p class="text-sm text-green-800">Ce que le système doit accomplir.</p>
+                                    <ul class="text-xs list-disc ml-4 mt-2 text-green-700">
+                                        <li>"Le moteur doit générer 50kW à 3000 tr/min."</li>
+                                        <li>"L'interface doit permettre l'export CSV."</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                                    <h4 class="font-bold text-red-900 mb-2">Exigences Non-Fonctionnelles</h4>
+                                    <p class="text-sm text-red-800">Comment le système se comporte (Performance, Sécurité, Environnement).</p>
+                                    <ul class="text-xs list-disc ml-4 mt-2 text-red-700">
+                                        <li>"Le système doit opérer entre -20°C et +60°C."</li>
+                                        <li>"La latence réseau max est de 50ms."</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <p class="text-sm italic text-slate-500 mt-4 text-center">Règle d'or : Chaque exigence doit être testable, traçable et non-ambiguë.</p>
+                        </div>
+
+                        <!-- Réglementaire -->
+                        <div id="doc-reglementaire" class="doc-content hidden animate-fade-in">
+                            <h3 class="text-2xl font-bold text-slate-800 mb-2 border-b-2 border-slate-100 pb-2 flex items-center justify-between">
+                                Document Réglementaire (Conformité)
+                                <span class="text-sm font-normal text-slate-500 bg-purple-100 px-2 py-1 rounded">Focus: Traçabilité & Normes</span>
+                            </h3>
+                            <p class="text-slate-600 mb-6 mt-4">Démontre que le produit ou processus respecte les lois, directives (ex: marquage CE, FDA) ou standards industriels (ISO, IEEE, ASME).</p>
+                            
+                            <div class="relative pl-6 border-l-2 border-purple-300 space-y-6 mt-6">
+                                <div>
+                                    <div class="absolute w-3 h-3 bg-purple-500 rounded-full -left-[7px] top-1"></div>
+                                    <h4 class="font-bold text-slate-800">Références Normatives</h4>
+                                    <p class="text-sm text-slate-600">Liste exacte des normes appliquées (incluant l'année de révision).</p>
+                                </div>
+                                <div>
+                                    <div class="absolute w-3 h-3 bg-purple-500 rounded-full -left-[7px] top-1"></div>
+                                    <h4 class="font-bold text-slate-800">Matrice de Traçabilité</h4>
+                                    <p class="text-sm text-slate-600">Un tableau croisant les articles de la norme avec les preuves de conformité (rapports de test, calculs) dans le dossier technique.</p>
+                                </div>
+                                <div>
+                                    <div class="absolute w-3 h-3 bg-purple-500 rounded-full -left-[7px] top-1"></div>
+                                    <h4 class="font-bold text-slate-800">Déclarations et Signatures</h4>
+                                    <p class="text-sm text-slate-600">Engagement légal de l'ingénieur responsable et de la direction.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Révision -->
+        <section id="revision" class="content-section hidden">
+            <div class="max-w-4xl mx-auto">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide">Module 5</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-4 mb-6">Révision & Édition (Contrôle Qualité)</h2>
+                <p class="text-slate-600 mb-8 text-lg">La rédaction génère le contenu, l'édition crée la qualité. La relecture technique (Peer Review) est vitale pour détecter les failles logiques que l'auteur initial ne voit plus.</p>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+                    <div class="bg-slate-800 text-white p-4">
+                        <h3 class="text-xl font-semibold flex justify-between items-center">
+                            Checklist de l'Éditeur Technique (Peer Review)
+                            <span class="text-sm font-normal bg-slate-700 px-2 py-1 rounded">À valider avant publication</span>
+                        </h3>
+                    </div>
+                    <div class="p-0">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                                    <th class="p-4 font-semibold w-1/4">Catégorie</th>
+                                    <th class="p-4 font-semibold">Questions de contrôle</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-blue-800 align-top">Cohérence Technique</td>
+                                    <td class="p-4 text-slate-600">
+                                        <ul class="list-disc pl-4 space-y-1">
+                                            <li>Les calculs présentés soutiennent-ils les conclusions ?</li>
+                                            <li>Les unités de mesure (SI) sont-elles correctes et consistantes ?</li>
+                                            <li>Toutes les contraintes du cahier des charges sont-elles adressées ?</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-blue-800 align-top">Clarté Visuelle & Texte</td>
+                                    <td class="p-4 text-slate-600">
+                                        <ul class="list-disc pl-4 space-y-1">
+                                            <li>Chaque figure/tableau a-t-il une légende explicite et un appel dans le texte ?</li>
+                                            <li>Les paragraphes font-ils moins de 10-12 lignes ?</li>
+                                            <li>Les acronymes sont-ils définis lors de leur première apparition ?</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-blue-800 align-top">Ton & Professionnalisme</td>
+                                    <td class="p-4 text-slate-600">
+                                        <ul class="list-disc pl-4 space-y-1">
+                                            <li>Le ton est-il objectif ? (Pas de "je crois", mais "les données indiquent").</li>
+                                            <li>Le vocabulaire est-il précis ? (Éviter "beaucoup", "très grand", utiliser des valeurs chiffrées).</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Démos -->
+        <section id="demos" class="content-section hidden">
+            <div class="max-w-5xl mx-auto">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide">Module 6</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-4 mb-6">Atelier Pratique : Avant / Après</h2>
+                <p class="text-slate-600 mb-8 text-lg">Testez vos connaissances en observant comment un texte technique lourd peut être optimisé pour la clarté et la concision.</p>
+
+                <!-- Demo 1 -->
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-slate-800">Cas 1 : Description de Problème</h3>
+                        <button onclick="toggleDemo('demo1')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                            <span>&#9881;</span> Appliquer l'Édition Technique
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative">
+                        <!-- Before -->
+                        <div class="bg-red-50 border border-red-200 p-4 rounded-lg">
+                            <h4 class="text-red-800 font-semibold mb-2 flex items-center gap-2"><span>&#10060;</span> Version Brouillon</h4>
+                            <p class="text-slate-700 italic text-sm leading-relaxed">
+                                "Il a été observé hier que le serveur principal devenait vraiment très chaud, et à cause de cette haute température, le système a fini par planter complètement et s'arrêter de fonctionner, ce qui a causé beaucoup de problèmes pour les utilisateurs qui ne pouvaient plus rien faire sur l'application."
+                            </p>
+                        </div>
+                        
+                        <!-- After (Hidden initially) -->
+                        <div id="demo1-after" class="bg-green-50 border border-green-200 p-4 rounded-lg opacity-30 blur-sm demo-text pointer-events-none transition-all duration-500">
+                            <h4 class="text-green-800 font-semibold mb-2 flex items-center gap-2"><span>&#10004;</span> Version Révisée</h4>
+                            <p class="text-slate-800 font-medium text-sm leading-relaxed">
+                                "Le 14 Mars, la température du serveur primaire a dépassé le seuil critique (T > 85°C), entraînant un arrêt de sécurité du système. Cet incident a provoqué une indisponibilité de l'application (Downtime) de 45 minutes pour l'ensemble des utilisateurs."
+                            </p>
+                            <div class="mt-3 text-xs text-green-700 font-semibold">
+                                ✓ Données exactes (85°C, 45 min) | ✓ Voix objective | ✓ Concis
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demo 2 -->
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-slate-800">Cas 2 : Exigence (Spécification)</h3>
+                        <button onclick="toggleDemo('demo2')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                            <span>&#9881;</span> Appliquer l'Édition Technique
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative">
+                        <!-- Before -->
+                        <div class="bg-red-50 border border-red-200 p-4 rounded-lg">
+                            <h4 class="text-red-800 font-semibold mb-2 flex items-center gap-2"><span>&#10060;</span> Version Brouillon</h4>
+                            <p class="text-slate-700 italic text-sm leading-relaxed">
+                                "La nouvelle pompe doit être capable de résister à la corrosion car elle sera utilisée dehors sous la pluie souvent, et elle devrait idéalement être assez facile à réparer si elle se casse."
+                            </p>
+                        </div>
+                        
+                        <!-- After (Hidden initially) -->
+                        <div id="demo2-after" class="bg-green-50 border border-green-200 p-4 rounded-lg opacity-30 blur-sm demo-text pointer-events-none transition-all duration-500">
+                            <h4 class="text-green-800 font-semibold mb-2 flex items-center gap-2"><span>&#10004;</span> Version Révisée</h4>
+                            <p class="text-slate-800 font-medium text-sm leading-relaxed">
+                                "REQ-01: Le boîtier de la pompe doit posséder un indice de protection IP67 (étanchéité à l'eau et aux poussières).<br>
+                                REQ-02: Le temps moyen de réparation (MTTR) des composants critiques ne doit pas excéder 2 heures avec un outillage standard."
+                            </p>
+                            <div class="mt-3 text-xs text-green-700 font-semibold">
+                                ✓ Exigences séparées et mesurables (IP67, MTTR 2h) | ✓ Testable
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // State Management
+        let currentSection = 'intro';
+
+        // Navigation Function
+        function nav(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            
+            // Show target section
+            const target = document.getElementById(sectionId);
+            target.classList.remove('hidden');
+            target.classList.add('block', 'animate-fade-in');
+
+            // Update Nav styling
+            document.querySelectorAll('nav ul li button').forEach(btn => {
+                btn.classList.remove('nav-active', 'bg-blue-50', 'text-blue-700', 'font-semibold');
+                btn.style.borderLeft = "none";
+            });
+            const activeBtn = document.getElementById(`btn-${sectionId}`);
+            activeBtn.classList.add('nav-active');
+            
+            // Close mobile menu if open
+            const sidebar = document.getElementById('sidebar');
+            if(window.innerWidth < 768 && !sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.add('-translate-x-full');
+            }
+
+            // Render Chart if principles section
+            if(sectionId === 'principes') {
+                renderChart();
+            }
+        }
+
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        // Principles Radar Chart (Chart.js)
+        let chartInstance = null;
+        function renderChart() {
+            if(chartInstance) return; // Prevent recreation
+
+            const ctx = document.getElementById('principlesChart').getContext('2d');
+            
+            Chart.defaults.font.family = "'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif";
+            Chart.defaults.color = '#64748b';
+
+            chartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Clarté', 'Concision', 'Précision', 'Structure Logique', 'Jargon Technique', 'Style Littéraire'],
+                    datasets: [{
+                        label: 'Document Ingénierie Idéal',
+                        data: [95, 90, 100, 95, 40, 10], // High precision, low literary style
+                        fill: true,
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                        borderColor: 'rgba(37, 99, 235, 1)',
+                        pointBackgroundColor: 'rgba(37, 99, 235, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(37, 99, 235, 1)'
+                    }, {
+                        label: 'Brouillon Initial / Académique',
+                        data: [60, 40, 70, 60, 80, 70], // Too wordy, too much jargon
+                        fill: true,
+                        backgroundColor: 'rgba(203, 213, 225, 0.4)',
+                        borderColor: 'rgba(148, 163, 184, 1)',
+                        pointBackgroundColor: 'rgba(148, 163, 184, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(148, 163, 184, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Important for chart container responsiveness
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(226, 232, 240, 1)' },
+                            grid: { color: 'rgba(226, 232, 240, 1)' },
+                            pointLabels: {
+                                font: { size: 12, weight: '500' },
+                                color: '#475569'
+                            },
+                            ticks: { display: false, min: 0, max: 100 }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 10,
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Process Interactive Logic
+        const processData = [
+            {
+                title: "1. Analyse & Planification (Cadrage)",
+                content: `<p>Avant d'écrire un seul mot, l'ingénieur doit concevoir "l'architecture" du document.</p>
+                        <ul class="list-disc list-inside ml-4 mt-2 space-y-1">
+                            <li><strong>Définir l'audience :</strong> Décideurs (besoin de résumés exécutifs), Techniciens (besoin de procédures), Pairs.</li>
+                            <li><strong>Définir l'objectif :</strong> Informer, persuader, instruire, ou tracer ?</li>
+                            <li><strong>Créer l'arborescence (Outline) :</strong> Structurer les titres et sous-titres logiquement.</li>
+                            <li><strong>Collecte :</strong> Rassembler les données brutes, normes et graphiques de base.</li>
+                        </ul>`
+            },
+            {
+                title: "2. Rédaction du Brouillon (Drafting)",
+                content: `<p>Le but ici est de transférer l'information du cerveau au document, sans se soucier du perfectionnisme.</p>
+                        <ul class="list-disc list-inside ml-4 mt-2 space-y-1">
+                            <li><strong>Flux continu :</strong> Écrire rapidement section par section en suivant le plan.</li>
+                            <li><strong>Ignorer la mise en forme :</strong> Ne pas perdre de temps sur les polices ou les marges à ce stade.</li>
+                            <li><strong>Placeholder :</strong> Insérer des annotations comme "[Insérer Graphique X ici]" si la donnée manque temporairement.</li>
+                        </ul>`
+            },
+            {
+                title: "3. Intégration & Conception Visuelle",
+                content: `<p>Un document technique est souvent lu de manière non-linéaire. Le visuel est aussi important que le texte.</p>
+                        <ul class="list-disc list-inside ml-4 mt-2 space-y-1">
+                            <li><strong>Graphiques et Tableaux :</strong> Intégrer les visualisations de données. Vérifier les axes, unités et légendes.</li>
+                            <li><strong>Formatage :</strong> Appliquer les styles de l'entreprise (Titres, listes à puces pour la lisibilité).</li>
+                            <li><strong>Annexes :</strong> Déplacer les calculs lourds ou données brutes volumineuses en fin de document pour alléger la lecture principale.</li>
+                        </ul>`
+            },
+            {
+                title: "4. Révision (Édition & Peer Review)",
+                content: `<p>L'étape la plus critique. L'auteur corrige, puis un pair valide.</p>
+                        <ul class="list-disc list-inside ml-4 mt-2 space-y-1">
+                            <li><strong>Auto-révision (Froid) :</strong> Relire le document 24h après rédaction. Chasser le jargon, réduire la longueur des phrases.</li>
+                            <li><strong>Revue par les pairs (Peer Review) :</strong> Un collègue vérifie la logique technique, l'exactitude des calculs et la clarté.</li>
+                            <li><strong>Vérification de Conformité :</strong> S'assurer que le format respecte les normes exigées (ISO, règles internes).</li>
+                        </ul>`
+            },
+            {
+                title: "5. Finalisation & Approbation",
+                content: `<p>Le document devient officiel et est distribué.</p>
+                        <ul class="list-disc list-inside ml-4 mt-2 space-y-1">
+                            <li><strong>Signatures :</strong> Approbations hiérarchiques ou techniques (ex: tampon de l'ingénieur principal).</li>
+                            <li><strong>Contrôle de Version :</strong> Mise à jour de l'indice de révision (Ex: Rev. A -> Rev. B) et de l'historique des modifications.</li>
+                            <li><strong>Publication :</strong> Archivage dans le système de gestion documentaire (PLM/GED) et distribution.</li>
+                        </ul>`
+            }
+        ];
+
+        function updateProcessDetail(index) {
+            // Update buttons
+            document.querySelectorAll('.process-step').forEach((btn, i) => {
+                if(i === index) {
+                    btn.classList.add('active', 'bg-blue-600', 'text-white', 'border-blue-600');
+                    btn.classList.remove('bg-white', 'text-slate-800', 'border-slate-300');
+                } else {
+                    btn.classList.remove('active', 'bg-blue-600', 'text-white', 'border-blue-600');
+                    btn.classList.add('bg-white', 'text-slate-800', 'border-slate-300');
+                }
+            });
+
+            // Update content with fade effect
+            const contentDiv = document.getElementById('process-content');
+            const titleDiv = document.getElementById('process-title');
+            
+            contentDiv.style.opacity = 0;
+            titleDiv.style.opacity = 0;
+            
+            setTimeout(() => {
+                titleDiv.innerHTML = processData[index].title;
+                contentDiv.innerHTML = processData[index].content;
+                contentDiv.style.opacity = 1;
+                titleDiv.style.opacity = 1;
+            }, 200);
+        }
+
+        // Document Tabs Logic
+        function showDoc(docType) {
+            // Hide all
+            document.querySelectorAll('.doc-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            // Reset tabs
+            document.querySelectorAll('.doc-tab').forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white', 'font-semibold');
+                tab.classList.add('bg-white', 'text-slate-600', 'hover:bg-slate-50');
+            });
+
+            // Show target
+            document.getElementById(`doc-${docType}`).classList.remove('hidden');
+            document.getElementById(`doc-${docType}`).classList.add('block');
+            
+            // Highlight tab
+            const activeTab = document.getElementById(`tab-${docType}`);
+            activeTab.classList.remove('bg-white', 'text-slate-600', 'hover:bg-slate-50');
+            activeTab.classList.add('bg-blue-600', 'text-white', 'font-semibold');
+        }
+
+        // Demo Logic (Before/After Toggle)
+        function toggleDemo(demoId) {
+            const target = document.getElementById(`${demoId}-after`);
+            if (target.classList.contains('opacity-30')) {
+                // Reveal
+                target.classList.remove('opacity-30', 'blur-sm', 'pointer-events-none');
+                target.classList.add('opacity-100', 'shadow-lg');
+                
+                // Change button text
+                const btn = event.currentTarget;
+                btn.innerHTML = `<span>&#10004;</span> Édition Réussie`;
+                btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                btn.classList.add('bg-green-600', 'hover:bg-green-700');
+            } else {
+                // Hide again (optional, for replayability)
+                target.classList.add('opacity-30', 'blur-sm', 'pointer-events-none');
+                target.classList.remove('opacity-100', 'shadow-lg');
+                
+                const btn = event.currentTarget;
+                btn.innerHTML = `<span>&#9881;</span> Appliquer l'Édition Technique`;
+                btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            }
+        }
+
+        // Initialize first render styles
+        updateProcessDetail(0);
+
+    </script>
+</body>
+</html>
